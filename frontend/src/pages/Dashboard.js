@@ -212,7 +212,7 @@ export default function Dashboard() {
     const [segmentsData, setSegmentsData] = useState(FALLBACK_SEGMENTS_DATA);
     const [paymentsData, setPaymentsData] = useState(FALLBACK_PAYMENTS_DATA);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [error, setError] = useState('Illustrative demo data while the live analysis loads.');
     const [startIndex, setStartIndex] = useState(DEFAULT_START_INDEX);
     const [endIndex, setEndIndex] = useState(DEFAULT_END_INDEX);
     const [comparisonMode, setComparisonMode] = useState('previous-window');
@@ -232,7 +232,6 @@ export default function Dashboard() {
 
         const fetchData = async () => {
             setError('Illustrative demo data while the live analysis loads. These sample figures are not verified Olist totals.');
-            setError('');
 
             try {
                 const [kpisRes, revenueRes, productsRes, statesRes, segmentsRes, paymentsRes] = await Promise.all([
