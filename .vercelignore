@@ -21,7 +21,6 @@ design_guidelines.json
 .vscode
 
 # Backend (not needed for frontend deployment)
-/backend
 
 # Local development
 .venv
@@ -43,3 +42,8 @@ __pycache__
 # Misc
 .DS_Store
 Thumbs.db
+
+.env
+.env.*
+**/.env
+**/.env.*

@@ -245,7 +245,7 @@ export default function Dashboard() {
 
                 if (!mounted) return;
 
-                setError('');
+                setError('Published demonstration dataset. The API is connected; these stored example figures are not a live business feed.');
                 setKpis(kpisRes.data || FALLBACK_KPIS);
                 setRevenueData(Array.isArray(revenueRes.data) && revenueRes.data.length > 0 ? revenueRes.data : FALLBACK_REVENUE_DATA);
                 setProductsData(Array.isArray(productsRes.data) ? productsRes.data : FALLBACK_PRODUCTS_DATA);

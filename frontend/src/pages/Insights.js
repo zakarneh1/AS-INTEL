@@ -132,7 +132,7 @@ export default function Insights() {
                 const response = await apiClient.get('/insights');
                 if (!Array.isArray(response.data) || !response.data.length) throw new Error('No insights');
                 setInsights(response.data);
-                setError('');
+                setError('Published demonstration insights. These stored case examples are not live business findings.');
             } catch (error) {
                 console.error('Error fetching insights:', error);
                 const details = error.response?.data || error.message || String(error);
