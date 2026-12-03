@@ -150,3 +150,5 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
 }
+
+.project-return{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:10px max(16px,calc((100% - 1216px)/2));border-bottom:1px solid hsl(var(--border));font-size:13px;background:hsl(var(--muted));color:hsl(var(--muted-foreground))}.project-return a{font-weight:600;color:hsl(var(--foreground));padding:6px 0}.project-return a:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:4px}@media(max-width:600px){.project-return span{display:none}.kpi-value{font-size:1.8rem!important}.page-container .recharts-wrapper{max-width:100%}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

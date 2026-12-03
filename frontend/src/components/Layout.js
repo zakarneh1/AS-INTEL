@@ -30,6 +30,7 @@ export const Layout = ({ children }) => {
 
     return (
         <div className="min-h-screen bg-background">
+            <div className="project-return"><a href="https://www.ahmadsalama.com/projects">← Back to projects</a><span>AS Intelligence · Analytics case study</span></div>
             {/* Header */}
             <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -74,6 +75,7 @@ export const Layout = ({ children }) => {
                                 size="icon"
                                 onClick={toggleTheme}
                                 data-testid="theme-toggle"
+                                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
                                 className="rounded-md"
                             >
                                 {theme === 'dark' ? (
@@ -90,6 +92,7 @@ export const Layout = ({ children }) => {
                                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                                 className="md:hidden rounded-md"
                                 data-testid="mobile-menu-toggle"
+                                aria-label="Toggle navigation" aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation"
                             >
                                 {mobileMenuOpen ? <X size={20} /> : <List size={20} />}
                             </Button>
@@ -99,7 +102,7 @@ export const Layout = ({ children }) => {
 
                 {/* Mobile Navigation */}
                 {mobileMenuOpen && (
-                    <div className="md:hidden border-t border-border bg-background mobile-menu-backdrop" data-testid="mobile-nav">
+                    <div className="md:hidden border-t border-border bg-background mobile-menu-backdrop" data-testid="mobile-nav" id="mobile-navigation">
                         <nav className="px-4 py-4 space-y-1">
                             {navItems.map(item => {
                                 const Icon = item.icon;

@@ -40,5 +40,5 @@ export const API_BASE = normalizeBackendUrl(configuredUrl);
 
 export const apiClient = axios.create({
     baseURL: API_BASE,
-    timeout: 20000,
+    timeout: 6000,
 });

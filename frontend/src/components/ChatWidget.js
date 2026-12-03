@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { 
-    PaperPlaneTilt, 
-    X, 
+import {
+    PaperPlaneTilt,
+    X,
     ChatCircle,
     Sparkle,
     User,
@@ -98,15 +98,15 @@ export const ChatWidget = () => {
 
         try {
             const response = await apiClient.post('/chat', { message: userMessage.content });
-            setMessages(prev => [...prev, { 
-                role: 'assistant', 
-                content: response.data.response 
+            setMessages(prev => [...prev, {
+                role: 'assistant',
+                content: response.data.response
             }]);
         } catch (error) {
             console.error('Error sending message:', error);
-            setMessages(prev => [...prev, { 
-                role: 'assistant', 
-                content: "Sorry, I'm having trouble. Please try again." 
+            setMessages(prev => [...prev, {
+                role: 'assistant',
+                content: "The assistant is unavailable right now. You can explore the Dashboard and Insights, or resend your question in a moment."
             }]);
         } finally {
             setLoading(false);
@@ -130,20 +130,20 @@ export const ChatWidget = () => {
             {/* Floating Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                data-testid="chat-widget-toggle"
-                className={`fixed bottom-24 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 ${isOpen ? 'scale-0' : 'scale-100'}`}
+                data-testid="chat-widget-toggle" aria-label="Open analytics assistant" aria-expanded={isOpen}
+                className={`fixed bottom-4 right-4 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 ${isOpen ? 'scale-0' : 'scale-100'}`}
             >
                 <ChatCircle size={28} weight="fill" />
             </button>
 
             {/* Chat Panel */}
-            <div 
-                className={`fixed bottom-24 right-6 z-50 w-[380px] max-w-[calc(100vw-48px)] transition-all duration-300 ${
-                    isOpen 
-                        ? 'opacity-100 translate-y-0 pointer-events-auto' 
+            <div
+                className={`fixed bottom-4 right-4 z-50 w-[380px] max-w-[calc(100vw-48px)] transition-all duration-300 ${
+                    isOpen
+                        ? 'opacity-100 translate-y-0 pointer-events-auto'
                         : 'opacity-0 translate-y-4 pointer-events-none'
                 }`}
-                data-testid="chat-widget-panel"
+                data-testid="chat-widget-panel" hidden={!isOpen} role="dialog" aria-label="Analytics assistant" onKeyDown={e => {if(e.key === 'Escape')setIsOpen(false)}}
             >
                 <div className="bg-card border border-border rounded-lg shadow-2xl overflow-hidden">
                     {/* Header */}
@@ -156,14 +156,14 @@ export const ChatWidget = () => {
                             <button
                                 onClick={handleReset}
                                 className="p-1.5 rounded-md hover:bg-white/20 transition-colors"
-                                data-testid="chat-reset-btn"
+                                data-testid="chat-reset-btn" aria-label="Reset conversation" disabled={loading}
                             >
                                 <ArrowClockwise size={16} />
                             </button>
                             <button
                                 onClick={() => setIsOpen(false)}
                                 className="p-1.5 rounded-md hover:bg-white/20 transition-colors"
-                                data-testid="chat-close-btn"
+                                data-testid="chat-close-btn" aria-label="Close assistant"
                             >
                                 <X size={16} />
                             </button>
@@ -171,13 +171,13 @@ export const ChatWidget = () => {
                     </div>
 
                     {/* Messages */}
-                    <ScrollArea className="h-[350px]" ref={scrollRef}>
+                    <ScrollArea className="h-[min(350px,40dvh)]" ref={scrollRef}>
                         <div className="p-4 space-y-4" data-testid="chat-messages">
                             {messages.map((message, index) => (
-                                <ChatMessage 
-                                    key={index} 
-                                    message={message} 
-                                    isUser={message.role === 'user'} 
+                                <ChatMessage
+                                    key={index}
+                                    message={message}
+                                    isUser={message.role === 'user'}
                                 />
                             ))}
                             {loading && (
@@ -225,14 +225,14 @@ export const ChatWidget = () => {
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder="Ask about your data..."
                                 disabled={loading}
-                                data-testid="chat-input"
+                                data-testid="chat-input" aria-label="Question about the data"
                                 className="flex-1 h-9 text-sm"
                             />
-                            <Button 
-                                type="submit" 
+                            <Button
+                                type="submit"
                                 size="sm"
                                 disabled={!input.trim() || loading}
-                                data-testid="chat-send-btn"
+                                data-testid="chat-send-btn" aria-label="Send question"
                                 className="h-9 w-9 p-0"
                             >
                                 <PaperPlaneTilt size={16} weight="bold" />

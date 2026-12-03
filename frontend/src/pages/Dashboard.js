@@ -68,8 +68,8 @@ const PIE_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#06B
 const DEFAULT_START_INDEX = 0;
 const DEFAULT_END_INDEX = FALLBACK_REVENUE_DATA.length - 1;
 
-const formatPeriodLabel = (item) => `${item.month} ${String(item.year).slice(-2)}`;
-const formatPercentChange = (value) => `${value >= 0 ? '+' : ''}${Math.abs(value).toFixed(2)}%`;
+const formatPeriodLabel = (item = {month: 'No data', year: ''}) => `${item.month} ${String(item.year).slice(-2)}`;
+const formatPercentChange = (value) => `${value >= 0 ? '+' : '-'}${Math.abs(value).toFixed(2)}%`;
 
 const KPICard = ({ title, value, change, icon: Icon, loading, prefix = '' }) => {
     const isPositive = change >= 0;
@@ -211,7 +211,7 @@ export default function Dashboard() {
     const [filteredStatesData, setFilteredStatesData] = useState(FALLBACK_STATES_DATA);
     const [segmentsData, setSegmentsData] = useState(FALLBACK_SEGMENTS_DATA);
     const [paymentsData, setPaymentsData] = useState(FALLBACK_PAYMENTS_DATA);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [startIndex, setStartIndex] = useState(DEFAULT_START_INDEX);
     const [endIndex, setEndIndex] = useState(DEFAULT_END_INDEX);
@@ -231,7 +231,7 @@ export default function Dashboard() {
         let mounted = true;
 
         const fetchData = async () => {
-            setLoading(true);
+            setError('Illustrative demo data while the live analysis loads. These sample figures are not verified Olist totals.');
             setError('');
 
             try {
@@ -246,8 +246,9 @@ export default function Dashboard() {
 
                 if (!mounted) return;
 
+                setError('');
                 setKpis(kpisRes.data || FALLBACK_KPIS);
-                setRevenueData(Array.isArray(revenueRes.data) ? revenueRes.data : FALLBACK_REVENUE_DATA);
+                setRevenueData(Array.isArray(revenueRes.data) && revenueRes.data.length > 0 ? revenueRes.data : FALLBACK_REVENUE_DATA);
                 setProductsData(Array.isArray(productsRes.data) ? productsRes.data : FALLBACK_PRODUCTS_DATA);
                 setStatesData(
                     Array.isArray(statesRes.data)
@@ -264,7 +265,7 @@ export default function Dashboard() {
                 if (!mounted) return;
 
                 console.error('Error fetching dashboard data:', err);
-                setError('Unable to load dashboard data from API. Showing fallback dataset.');
+                setError('Illustrative demo data. The live analysis is temporarily unavailable.');
                 setKpis(FALLBACK_KPIS);
                 setRevenueData(FALLBACK_REVENUE_DATA);
                 setProductsData(FALLBACK_PRODUCTS_DATA);
@@ -316,7 +317,7 @@ export default function Dashboard() {
         ? revenueData.slice(previousWindowStartIndex, previousWindowEndIndex + 1)
         : [];
 
-    const hasComparison = comparisonMode === 'previous-window' && comparisonRevenueData.length > 0 && state === 'all';
+    const hasComparison = comparisonMode === 'previous-window' && comparisonRevenueData.length === comparisonWindowSize && comparisonWindowSize > 0 && state === 'all';
 
     const currentRevenue = filteredRevenueData.reduce((sum, item) => sum + item.revenue, 0);
     const currentOrders = filteredRevenueData.reduce((sum, item) => sum + item.orders, 0);
@@ -340,7 +341,7 @@ export default function Dashboard() {
     const downloadCsv = (rows, headers, filename) => {
         let csvContent = headers.join(',') + '\n';
         rows.forEach(row => {
-            csvContent += row.map(val => `"${val}"`).join(',') + '\n';
+            csvContent += row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',') + '\n';
         });
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
@@ -349,22 +350,12 @@ export default function Dashboard() {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     };
 
     const handleExportCSV = () => {
-        if (!error) {
-            window.open(`${apiClient.defaults.baseURL}/export/dashboard/csv`, '_blank');
-            return;
-        }
-
-        const rows = revenueData.map(d => [
-            d.month,
-            d.year,
-            d.revenue,
-            d.orders,
-        ]);
-
-        downloadCsv(rows, ['month', 'year', 'revenue', 'orders'], 'salama_dashboard_fallback.csv');
+        const rows = filteredRevenueData.map(d => [d.month, d.year, d.revenue, d.orders, error ? 'Illustrative sample' : 'Live analysis']);
+        downloadCsv(rows, ['month', 'year', 'revenue_brl', 'orders', 'data_source'], 'as-intelligence-selected-period.csv');
     };
 
     const formatCurrency = (value) => {
@@ -393,21 +384,14 @@ export default function Dashboard() {
 
     const displayKpis = getFilteredKPIs();
 
-    const dashboardSummary = state === 'all' || !selectedStateSummary
-        ? displayKpis
-        : {
-            ...displayKpis,
-            total_revenue: selectedStateSummary.revenue,
-            total_orders: selectedStateSummary.sales,
-            total_customers: selectedStateSummary.customers,
-        };
+    const dashboardSummary = displayKpis;
 
     return (
         <div className="page-container">
             {error && (
-                <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+                <div className="mb-4 rounded-md border border-border bg-muted px-4 py-3 text-muted-foreground">
                     <p className="font-semibold">{error}</p>
-                    <p className="text-sm">Check backend URL and CORS in environment settings. Dashboard uses in-app fallback data until API is reachable.</p>
+                    <p className="text-sm">You can still explore the charts and download the data. Sample figures demonstrate the interface and should not be used as business findings.</p>
                 </div>
             )}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -427,7 +411,7 @@ export default function Dashboard() {
                         data-testid="export-csv-btn"
                     >
                         <DownloadSimple size={18} />
-                        Export Full Report
+                        Export selected period
                     </Button>
                 </div>
 
@@ -437,8 +421,8 @@ export default function Dashboard() {
                         <Funnel size={18} className="text-muted-foreground" />
                         <span className="text-sm font-medium">Filters:</span>
                     </div>
-                    <Select value={String(normalizedStartIndex)} onValueChange={(value) => setStartIndex(Number(value))}>
-                        <SelectTrigger className="w-[170px]" data-testid="filter-start-period">
+                    <Select value={String(normalizedStartIndex)} onValueChange={(value) => setStartIndex(Number(value)) || setEndIndex(current => Math.max(current, Number(value)))}>
+                        <SelectTrigger aria-label="Start period" className="w-full sm:w-[170px]" data-testid="filter-start-period">
                             <SelectValue placeholder="Start period" />
                         </SelectTrigger>
                         <SelectContent>
@@ -449,8 +433,8 @@ export default function Dashboard() {
                             ))}
                         </SelectContent>
                     </Select>
-                    <Select value={String(normalizedEndIndex)} onValueChange={(value) => setEndIndex(Number(value))}>
-                        <SelectTrigger className="w-[170px]" data-testid="filter-end-period">
+                    <Select value={String(normalizedEndIndex)} onValueChange={(value) => setEndIndex(Number(value)) || setStartIndex(current => Math.min(current, Number(value)))}>
+                        <SelectTrigger aria-label="End period" className="w-full sm:w-[170px]" data-testid="filter-end-period">
                             <SelectValue placeholder="End period" />
                         </SelectTrigger>
                         <SelectContent>
@@ -462,7 +446,7 @@ export default function Dashboard() {
                         </SelectContent>
                     </Select>
                     <Select value={comparisonMode} onValueChange={setComparisonMode}>
-                        <SelectTrigger className="w-[180px]" data-testid="filter-comparison-mode">
+                        <SelectTrigger aria-label="Comparison mode" className="w-full sm:w-[180px]" data-testid="filter-comparison-mode">
                             <SelectValue placeholder="Comparison" />
                         </SelectTrigger>
                         <SelectContent>
@@ -471,7 +455,7 @@ export default function Dashboard() {
                         </SelectContent>
                     </Select>
                     <Select value={state} onValueChange={(value) => setState(normalizeStateValue(value))}>
-                        <SelectTrigger className="w-[180px]" data-testid="filter-state">
+                        <SelectTrigger aria-label="Geographic chart state" className="w-full sm:w-[180px]" data-testid="filter-state">
                             <SelectValue placeholder="State" />
                         </SelectTrigger>
                         <SelectContent>
@@ -483,7 +467,7 @@ export default function Dashboard() {
                             ))}
                         </SelectContent>
                     </Select>
-                    {(normalizedStartIndex !== DEFAULT_START_INDEX || normalizedEndIndex !== DEFAULT_END_INDEX || state !== 'all') && (
+                    {(normalizedStartIndex !== DEFAULT_START_INDEX || normalizedEndIndex !== DEFAULT_END_INDEX || state !== 'all' || comparisonMode !== 'previous-window') && (
                         <Button 
                             variant="ghost" 
                             size="sm"
@@ -503,10 +487,10 @@ export default function Dashboard() {
                         </p>
                         <p className="text-sm text-muted-foreground">
                             {state !== 'all'
-                                ? `State filter active: ${selectedStateSummary?.state_name || normalizeStateCode(state)}. Comparison is hidden while a single state is selected.`
+                                ? `Geographic chart: ${selectedStateSummary?.state_name || normalizeStateCode(state)} across all dates. Revenue and orders above use the selected period across all states.`
                                 : hasComparison
                                 ? `Compared with the previous ${comparisonRevenueData.length} periods, revenue is ${revenueChange >= 0 ? 'up' : 'down'} ${Math.abs(revenueChange || 0).toFixed(2)}% and orders are ${ordersChange >= 0 ? 'up' : 'down'} ${Math.abs(ordersChange || 0).toFixed(2)}%.`
-                                : 'Use the selected window to isolate a demand pattern, then drill into a state or category to decide where the change is coming from.'}
+                                : 'Choose a later or shorter period to compare equal-length windows. Other breakdowns cover the full dataset.'}
                         </p>
                     </div>
                     <div className="p-4 bg-card border border-border rounded-md">
@@ -538,19 +522,19 @@ export default function Dashboard() {
                         loading={loading}
                     />
                     <KPICard
-                        title="Customers"
+                        title="Customers · all dates"
                         value={dashboardSummary ? dashboardSummary.total_customers.toLocaleString() : '-'}
                         icon={Users}
                         loading={loading}
                     />
                     <KPICard
-                        title="Avg Review"
+                        title="Review · all dates"
                         value={dashboardSummary ? dashboardSummary.avg_review_score.toFixed(2) : '-'}
                         icon={Star}
                         loading={loading}
                     />
                     <KPICard
-                        title="Sellers"
+                        title="Sellers · all dates"
                         value={dashboardSummary ? dashboardSummary.total_sellers.toLocaleString() : '-'}
                         icon={Storefront}
                         loading={loading}
@@ -616,7 +600,7 @@ export default function Dashboard() {
                     {/* Top Categories */}
                     <div className="border border-border rounded-md p-6 bg-card" data-testid="chart-products">
                         <h3 className="font-semibold mb-1">Top Product Categories</h3>
-                        <p className="text-sm text-muted-foreground mb-4">Best performing categories by order count. Use this chart to decide where inventory and promotion effort should stay focused.</p>
+                        <p className="text-sm text-muted-foreground mb-4">All dates and states. Best performing categories by order count. Use this chart to decide where inventory and promotion effort should stay focused.</p>
                         {loading ? (
                             <Skeleton className="h-[300px] w-full" />
                         ) : (

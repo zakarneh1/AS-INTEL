@@ -122,19 +122,21 @@ const InsightSkeleton = () => (
 
 export default function Insights() {
     const [insights, setInsights] = useState(FALLBACK_INSIGHTS_DATA);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('Illustrative examples while the live analysis loads.');
     const [filter, setFilter] = useState('all');
 
     useEffect(() => {
         const fetchInsights = async () => {
             try {
                 const response = await apiClient.get('/insights');
+                if (!Array.isArray(response.data) || !response.data.length) throw new Error('No insights');
                 setInsights(response.data);
+                setError('');
             } catch (error) {
                 console.error('Error fetching insights:', error);
                 const details = error.response?.data || error.message || String(error);
-                setError(`Unable to load insights data (${details}). Check backend URL and CORS.`);
+                setError('Illustrative examples. Live analysis is unavailable; these sample findings are not validated business conclusions.');
             } finally {
                 setLoading(false);
             }
@@ -154,7 +156,7 @@ export default function Insights() {
         // Subtitle
         doc.setFontSize(10);
         doc.setTextColor(100, 100, 100);
-        doc.text('Generated from Olist Brazilian E-commerce Dataset Analysis', 14, 28);
+        doc.text(error ? 'Illustrative sample insights - not validated findings' : 'Olist dataset analysis', 14, 28);
         doc.text(`Date: ${new Date().toLocaleDateString()}`, 14, 34);
         
         // Table data
