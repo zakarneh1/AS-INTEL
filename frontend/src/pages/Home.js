@@ -5,17 +5,17 @@ import { ChartLine, CheckCircle, Lightbulb } from '@phosphor-icons/react';
 const headlineMetrics = [
     {
         value: 'R$13.6M',
-        label: 'Revenue reviewed',
+        label: 'Reference revenue',
         context: 'Used to separate seasonality from longer-term change.',
     },
     {
         value: '99,441',
-        label: 'Orders analyzed',
+        label: 'Reference order count',
         context: 'Enough volume to compare regions, products, and customers.',
     },
     {
         value: '96,096',
-        label: 'Customers tracked',
+        label: 'Reference customer count',
         context: 'Repeat buying and concentration are visible in the data.',
     },
 ];
@@ -54,7 +54,7 @@ const methodologySteps = [
     },
     {
         title: 'Limits',
-        text: 'The dataset shows marketplace behavior, not every upstream constraint.',
+        text: 'Stored demonstration figures vary by chart and should not be combined into verified business conclusions.',
     },
 ];
 
@@ -121,7 +121,7 @@ export default function Home() {
                                     <span className="text-cyan-300 block">Revenue, customers, regions</span>
                                 </h1>
                                 <p className="text-base sm:text-lg text-white/78 mb-7 leading-relaxed animate-fade-in stagger-2 max-w-2xl">
-                                    A concise overview of revenue concentration, customer value, and regional patterns across 99,441 orders.
+                                    An interactive demonstration of revenue, customer, and regional analysis. The app serves stored example figures inspired by the Olist dataset, not a live or independently verified business feed.
                                 </p>
                                 <div className="flex flex-wrap gap-4 animate-fade-in stagger-3">
                                     <Link to="/dashboard">
